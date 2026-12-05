@@ -1,14 +1,14 @@
 # Sleep Clinic Patient Cohort Tracker
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://YOUR-APP-NAME.streamlit.app)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)]([https://YOUR-APP-NAME.streamlit.app](https://sleepqualityresearchpatienttrackerexampledb.streamlit.app/))
 
 A Streamlit dashboard for the simulated sleep-clinic cohort (5,000 patients) from a
-[propensity score matching simulated project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching).
+[propensity score matching example project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching).
 It shows each lifestyle program's enrollment, loss to follow-up, age, sex breakdown and median baseline values.
 
-*Synthetic data, not real patients.*
+*Synthetic data, not real patients. This dashboard is meant to demonstrate the author's technical skill; it is not peer-reviewed and should not be used as medical advice, treatment suggestions, or evidence of real-world trends.*
 
-## What it tracks
+## Dashboard Overview
 
 | Section | Metrics |
 |---|---|
@@ -21,7 +21,7 @@ It shows each lifestyle program's enrollment, loss to follow-up, age, sex breakd
 Programs: Diet, Physical activity, Alcohol reduction, Weight loss, plus Any program, No program (controls) and All patients.
 Programs overlap, so a patient enrolled in two programs is counted in both.
 
-## How loss to follow-up is defined
+## Loss to follow-up
 
 The cohort file records a follow-up visit for every patient, so loss to follow-up is measured against a
 **data cutoff** chosen in the sidebar ("Data as of"):
@@ -34,7 +34,7 @@ The cohort file records a follow-up visit for every patient, so loss to follow-u
 the as-of date are counted. In this cohort every follow-up happens 150–209 days after enrollment, so a
 window of 7 months or more will show 0% loss.
 
-## Run locally
+## Source data and script
 
 ```bash
 pip install -r requirements.txt
@@ -42,14 +42,6 @@ streamlit run app.py
 ```
 
 The app reads `data/sleep_clinic_psm.csv` (or `02-source-data/sleep_clinic_psm.csv` when placed in the
-PSM repo). If neither file exists, it loads the CSV from GitHub. You can also upload a different cohort
-CSV with the same columns from the sidebar.
+PSM repo). If neither file exists, it loads the CSV from GitHub. Users can also upload a different cohort
+CSV with the same columns from the dashboard sidebar.
 
-## Deploy and link from GitHub
-
-1. Push this folder to a GitHub repo.
-2. At [share.streamlit.io](https://share.streamlit.io), choose **Create app**, then pick the repo, branch
-   and `app.py`.
-3. Copy the app URL into the badge at the top of this README, replacing `YOUR-APP-NAME`.
-
-GitHub READMEs can't run an app inside the page, so the badge links readers to the live app.
