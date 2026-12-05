@@ -48,6 +48,11 @@ BASELINE_VARS = {
     "drinks_wk_baseline": ("Drinks/wk", "{:.1f}"),
 }
 
+# Histogram panels: age plus the baseline measures. Bin width per variable
+# (None = let Plotly choose about 30 bins).
+DIST_VARS = {"age": ("Age (years)", "{:.0f}"), **BASELINE_VARS}
+BIN_SIZE = {"age": 2, "ess_baseline": 1}
+
 # Reference data-viz palette (validated categorical slots 1-2; sequential blue ramp).
 SEX_COLORS = {"Female": "#257de0", "Male": "#f47230"}
 SEQ_BLUE = ["#f4f9ff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
@@ -173,8 +178,8 @@ def heatmap_figure(pct, cnt, tot, labels, window_months):
             colorbar={"title": {"text": "% no<br>follow-up"}, "ticksuffix": "%", "thickness": 12},
         )
     )
-# Mark where the expected follow-up window ends: cells to the right are lost to follow-up.
-# Category positions are 0-based, so shift by the first month shown (0 if "<1" is present).
+    # Mark where the expected follow-up window ends: cells to the right are lost to follow-up.
+    # Category positions are 0-based, so shift by the first month shown (0 if "<1" is present).
     first_month = 0 if labels[0] == "<1" else int(labels[0])
     boundary = min(window_months, HEATMAP_MAX_MONTH + 0.5) - first_month
     fig.add_vline(x=boundary - 0.5, line_width=2, line_dash="dash", line_color="#ec4647")
@@ -240,6 +245,64 @@ def status_figure(summary: pd.DataFrame):
         bargap=0.35,
     )
     return fig
+
+
+MEDIAN_COLOR = "#f47230"
+HIST_COLOR = "#257de0"
+
+
+def _small_layout(fig, title):
+    fig.update_layout(
+        title={"text": title, "font": {"size": 14}, "x": 0, "xanchor": "left"},
+        height=280,
+        margin={"l": 10, "r": 10, "t": 60, "b": 30},
+        showlegend=False,
+        bargap=0.06,
+        yaxis={"title": None, "gridcolor": "rgba(128,128,128,0.15)"},
+        xaxis={"showgrid": False},
+    )
+    return fig
+
+
+def histogram_figure(values: pd.Series, label: str, fmt: str, var: str):
+    values = values.dropna()
+    fig = go.Figure(
+        go.Histogram(
+            x=values,
+            marker={"color": HIST_COLOR, "line": {"color": "white", "width": 1}},
+            xbins={"size": BIN_SIZE[var]} if var in BIN_SIZE else None,
+            nbinsx=None if var in BIN_SIZE else 30,
+            hovertemplate=f"{label}: %{{x}}<br>Patients: %{{y:,}}<extra></extra>",
+        )
+    )
+    if len(values):
+        med = values.median()
+        fig.add_vline(x=med, line_width=2, line_dash="dash", line_color=MEDIAN_COLOR)
+        fig.add_annotation(
+            x=med, y=1.0, yref="paper", yanchor="bottom", showarrow=False,
+            text=f"median {fmt.format(med)}", font={"size": 11, "color": MEDIAN_COLOR},
+        )
+    return _small_layout(fig, label)
+
+
+def gender_figure(sub: pd.DataFrame):
+    counts = sub["sex_label"].value_counts().reindex(["Female", "Male"], fill_value=0)
+    total = counts.sum()
+    pct = (100 * counts / total) if total else counts * 0
+    fig = go.Figure(
+        go.Bar(
+            x=["F", "M"],
+            y=counts.values,
+            marker={"color": [SEX_COLORS["Female"], SEX_COLORS["Male"]]},
+            text=[f"{p:.0f}%" for p in pct],
+            textposition="outside",
+            customdata=np.stack([counts.index, pct.values], axis=-1),
+            hovertemplate="%{customdata[0]}: %{y:,} (%{customdata[1]:.1f}%)<extra></extra>",
+            width=0.55,
+        )
+    )
+    fig.update_yaxes(range=[0, max(1, counts.max()) * 1.2])
+    return _small_layout(fig, "Gender")
 
 
 # --------------------------------------------------------------------------- page
@@ -350,6 +413,26 @@ def main():
         "ESS = Epworth Sleepiness Scale (0–24; > 10 is excessive sleepiness). HEI-2020 = Healthy Eating "
         "Index (0–100). Activity = moderate-to-vigorous physical activity, minutes per week."
     )
+
+    # ---- baseline distributions (own program filter)
+    st.subheader("Baseline distributions")
+    dist_group = st.selectbox(
+        "Program", GROUP_ORDER, index=GROUP_ORDER.index("All patients"), key="dist_program",
+        help="Choose a program to see its patients' baseline distributions.",
+    )
+    sub = d[group_masks(d)[dist_group]]
+    st.caption(
+        f"{dist_group}: {len(sub):,} patients enrolled as of {as_of:%b %d, %Y}. "
+        "The dashed line marks the median. Hover a bar for the range and count."
+    )
+    panels = [(c, label, fmt) for c, (label, fmt) in DIST_VARS.items()]
+    panels.insert(1, ("sex", "Gender", None))  # Age, Gender, then the baseline measures
+    for start in range(0, len(panels), 4):
+        cols = st.columns(4)
+        for col, (var, label, fmt) in zip(cols, panels[start:start + 4]):
+            with col:
+                fig = gender_figure(sub) if var == "sex" else histogram_figure(sub[var], label, fmt, var)
+                st.plotly_chart(fig, width="stretch", key=f"dist_{var}")
 
     st.download_button(
         "Download program summary (CSV)",
