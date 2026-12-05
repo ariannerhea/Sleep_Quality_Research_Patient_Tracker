@@ -2,8 +2,8 @@
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://YOUR-APP-NAME.streamlit.app)
 
-A Streamlit dashboard for the simulated sleep-clinic cohort (5,000 patients) from the
-[propensity score matching project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching).
+A Streamlit dashboard for the simulated sleep-clinic cohort (5,000 patients) from a
+[propensity score matching simulated project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching).
 It shows each lifestyle program's enrollment, loss to follow-up, age, sex breakdown and median baseline values.
 
 *Synthetic data, not real patients.*
