@@ -1,6 +1,6 @@
 # Sleep Clinic Patient Cohort Tracker
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)]([https://YOUR-APP-NAME.streamlit.app](https://sleepqualityresearchpatienttrackerexampledb.streamlit.app/))
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://sleepqualityresearchpatienttrackerexampledb.streamlit.app/)
 
 A Streamlit dashboard for the simulated sleep-clinic cohort (5,000 patients) from a
 [propensity score matching example project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching).
