@@ -173,8 +173,10 @@ def heatmap_figure(pct, cnt, tot, labels, window_months):
             colorbar={"title": {"text": "% no<br>follow-up"}, "ticksuffix": "%", "thickness": 12},
         )
     )
-    # Mark where the expected follow-up window ends: cells to the right are lost to follow-up.
-    boundary = min(window_months, HEATMAP_MAX_MONTH + 0.5)
+# Mark where the expected follow-up window ends: cells to the right are lost to follow-up.
+# Category positions are 0-based, so shift by the first month shown (0 if "<1" is present).
+    first_month = 0 if labels[0] == "<1" else int(labels[0])
+    boundary = min(window_months, HEATMAP_MAX_MONTH + 0.5) - first_month
     fig.add_vline(x=boundary - 0.5, line_width=2, line_dash="dash", line_color="#ec4647")
     fig.add_annotation(
         x=boundary - 0.5, y=1.0, yref="paper", yanchor="bottom", text="▼ follow-up window ends",
@@ -246,8 +248,8 @@ def main():
     st.set_page_config(page_title=APP_TITLE, page_icon="🌙", layout="wide")
     st.title(APP_TITLE)
     st.caption(
-        "Simulated cohort of sleep-clinic patients with ~6-month follow-up, from the "
-        "[propensity score matching project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching). "
+        "Simulated cohort of sleep-clinic patients with ~6-month follow-up, from a "
+        "[propensity score matching simulated project](https://github.com/ariannerhea/Sleep_Quality_Propensity_Score_Matching). "
         "Synthetic data, not real patients."
     )
 
@@ -316,6 +318,8 @@ def main():
         "to follow-up. Hover a cell for counts."
     )
     pct, cnt, tot, labels = no_followup_by_month(d, groups)
+    # Drop the "<1" month column so the x-axis starts at month 1.
+    pct, cnt, tot, labels = pct.iloc[:, 1:], cnt.iloc[:, 1:], tot.iloc[:, 1:], labels[1:]
     st.plotly_chart(heatmap_figure(pct, cnt, tot, labels, window), width="stretch")
 
     # ---- demographics
