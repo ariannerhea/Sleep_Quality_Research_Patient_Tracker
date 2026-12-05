@@ -37,7 +37,7 @@ PROGRAMS = {
     "Alcohol reduction": "alcohol_program",
     "Weight loss": "weight_loss_program",
 }
-GROUP_ORDER = list(PROGRAMS) + ["Any program", "No program", "All patients"]
+GROUP_ORDER = list(PROGRAMS) + ["Any program", "No program (controls)", "All patients"]
 
 BASELINE_VARS = {
     "ess_baseline": ("ESS", "{:.0f}"),
@@ -84,7 +84,7 @@ def cohort_status(df: pd.DataFrame, as_of: pd.Timestamp, window_months: float) -
 def group_masks(d: pd.DataFrame) -> dict:
     masks = {name: d[col] == 1 for name, col in PROGRAMS.items()}
     masks["Any program"] = d["any_intervention"] == 1
-    masks["No program"] = d["any_intervention"] == 0
+    masks["No program (controls)"] = d["any_intervention"] == 0
     masks["All patients"] = pd.Series(True, index=d.index)
     return masks
 
@@ -273,7 +273,7 @@ def main():
         groups = st.multiselect("Programs", GROUP_ORDER, default=GROUP_ORDER)
         st.caption(
             "Programs overlap: a patient in two programs is counted in both. "
-            "'Any program' and 'No program' do not overlap."
+            "'Any program' and 'No program (controls)' do not overlap."
         )
 
     if not groups:
