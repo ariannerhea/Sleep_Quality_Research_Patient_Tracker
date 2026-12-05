@@ -418,7 +418,7 @@ def main():
     st.subheader("Baseline distributions")
     st.caption(
                 "Use this section to view distributions (histograms) and central values (median) of each descriptive feature in the study."
-                "Filter by program to see specific results; use to estimate potential imbalance across subgroups that may need to be addressed in the analysis."
+                " Filter by program to see specific results; use to estimate potential imbalance across subgroups that may need to be addressed in the analysis."
         )
     dist_group = st.selectbox(
         "Program", GROUP_ORDER, index=GROUP_ORDER.index("All patients"), key="dist_program",
